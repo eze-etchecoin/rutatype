@@ -436,22 +436,108 @@ class App {
 
     _onGameComplete() {
         if (!this.game) return;
+
+        const totalDistance = this.game.totalDistance;
+        const keystrokes = this.game.keystrokes;
+        const errors = this.game.errors;
+        const destination = this.game.destination;
+        const accuracy = keystrokes > 0
+            ? ((1 - errors / keystrokes) * 100).toFixed(1)
+            : '100';
+
         const money = this.game.complete();
         this.game = null;
 
-        document.getElementById('game-status').style.display = 'block';
+        this._spawnConfetti();
+        this._animateArrivalMarker();
+
+        if (this.map && this.endMarker) {
+            const endPos = this.endMarker.getLatLng();
+            this.map.flyTo(endPos, 8, { duration: 1.5 });
+        }
+
+        document.getElementById('game-status').style.display = 'flex';
         document.getElementById('game-status').innerHTML = `
-            <div class="complete-msg">
-                <div class="complete-icon">&#127881;</div>
-                <h2>¡Viaje completado!</h2>
-                <p>Ganaste <strong>$${money.toLocaleString()}</strong></p>
-                <button class="btn-primary" id="btn-back-to-levels">Volver a niveles</button>
+            <div class="completion-overlay">
+                <div class="completion-icon-row">
+                    <span class="completion-star">&#11088;</span>
+                </div>
+                <h2 class="completion-title">¡Llegaste a destino!</h2>
+                <div class="completion-city">${destination.split(',')[0]}</div>
+
+                <div class="completion-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">Distancia</span>
+                        <span class="summary-value">${Math.floor(totalDistance).toLocaleString()} km</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Teclas</span>
+                        <span class="summary-value">${keystrokes.toLocaleString()}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Errores</span>
+                        <span class="summary-value">${errors.toLocaleString()}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Precisión</span>
+                        <span class="summary-value">${accuracy}%</span>
+                    </div>
+                    <div class="summary-item highlight">
+                        <span class="summary-label">Dinero ganado</span>
+                        <span class="summary-value">$${money.toLocaleString()}</span>
+                    </div>
+                </div>
+
+                <div class="completion-buttons">
+                    <button class="btn-primary" id="btn-new-trip">&#x1F30D; Nuevo viaje</button>
+                    <button class="btn-buy" id="btn-goto-garage">&#x1F3A8; Garage</button>
+                    <button class="btn-secondary" id="btn-goto-menu">&#x1F3E0; Menú principal</button>
+                </div>
             </div>
         `;
 
-        document.getElementById('btn-back-to-levels').addEventListener('click', () => {
+        document.getElementById('btn-new-trip').addEventListener('click', () => {
+            document.getElementById('game-status').style.display = 'none';
             this.showLevelSelect();
         });
+        document.getElementById('btn-goto-garage').addEventListener('click', () => {
+            document.getElementById('game-status').style.display = 'none';
+            this.showGarage();
+        });
+        document.getElementById('btn-goto-menu').addEventListener('click', () => {
+            this.showMainMenu();
+        });
+    }
+
+    _animateArrivalMarker() {
+        if (!this.carMarker) return;
+        const el = this.carMarker.getElement();
+        if (!el) return;
+        el.style.animation = 'arrival-bounce 0.6s ease-out';
+        setTimeout(() => { el.style.animation = ''; }, 600);
+    }
+
+    _spawnConfetti() {
+        const overlay = document.getElementById('game-status');
+        if (!overlay) return;
+        const colors = ['#f1c40f', '#e74c3c', '#2ecc71', '#75AADB', '#9b59b6', '#e67e22', '#1abc9c'];
+        const count = 50;
+
+        for (let i = 0; i < count; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti-piece';
+            confetti.style.left = `${Math.random() * 100}%`;
+            confetti.style.top = `${Math.random() * 40}%`;
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.width = `${6 + Math.random() * 8}px`;
+            confetti.style.height = `${6 + Math.random() * 8}px`;
+            confetti.style.animationDuration = `${1.5 + Math.random() * 2}s`;
+            confetti.style.animationDelay = `${Math.random() * 0.4}s`;
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            overlay.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 3000);
+        }
     }
 
     showGarage() {
