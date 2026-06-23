@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUTATYPE — Conducí tipeando</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ====== LOGIN ====== -->
+    <div id="screen-login" class="screen active">
+        <div class="login-container">
+            <div class="login-logo">RUTA<span>TYPE</span></div>
+            <div class="login-subtitle">Conducí tipeando</div>
+            <input
+                type="text"
+                id="login-username"
+                class="login-input"
+                placeholder="Tu nombre de jugador"
+                maxlength="20"
+                autocomplete="off"
+            >
+            <div class="login-buttons">
+                <button id="btn-create-user" class="btn-primary">Nuevo jugador</button>
+                <button id="btn-login" class="btn-secondary">Entrar</button>
+            </div>
+            <div class="user-list-container">
+                <div class="user-list-title">Jugadores existentes</div>
+                <div id="user-list" class="user-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== MAIN MENU ====== -->
+    <div id="screen-menu" class="screen">
+        <div class="menu-header">
+            <div class="menu-title">RUTA<span>TYPE</span></div>
+            <div class="menu-player-info">
+                <div class="menu-stat">
+                    <span class="label">Jugador</span>
+                    <strong id="menu-username">—</strong>
+                </div>
+                <div class="menu-stat">
+                    <span class="label">Dinero</span>
+                    <strong id="menu-money">$0</strong>
+                </div>
+                <div class="menu-stat">
+                    <span class="label">Total</span>
+                    <strong id="menu-km">0 km</strong>
+                </div>
+                <div class="menu-stat">
+                    <span class="label">Vehículo</span>
+                    <strong id="menu-vehicle">—</strong>
+                </div>
+                <div class="menu-stat">
+                    <span class="label">Motor</span>
+                    <strong id="menu-engine">—</strong>
+                </div>
+                <div class="menu-stat">
+                    <span class="label">Velocidad</span>
+                    <strong id="menu-speed">—</strong>
+                </div>
+            </div>
+        </div>
+        <div class="menu-content">
+            <h2>Menú principal</h2>
+            <div class="menu-card" id="btn-play">
+                <div class="menu-card-icon">&#x1F30D;</div>
+                <div class="menu-card-title">Viajar</div>
+                <div class="menu-card-desc">Elegí un destino y empezá a tipear</div>
+            </div>
+            <div class="menu-card" id="btn-garage">
+                <div class="menu-card-icon">&#x1F3A8;</div>
+                <div class="menu-card-title">Garage</div>
+                <div class="menu-card-desc">Comprá vehículos y mejoras de motor</div>
+            </div>
+            <div class="menu-card" id="btn-stats">
+                <div class="menu-card-icon">&#x1F4CA;</div>
+                <div class="menu-card-title">Estadísticas</div>
+                <div class="menu-card-desc">Revisá tu progreso y rendimiento</div>
+            </div>
+        </div>
+        <div class="menu-footer">
+            <button id="btn-logout" class="btn-secondary">Cerrar sesión</button>
+        </div>
+    </div>
+
+    <!-- ====== LEVEL SELECT ====== -->
+    <div id="screen-levels" class="screen">
+        <div class="levels-header">
+            <h2>&#x1F30D; Elegí tu destino</h2>
+            <button id="btn-back-menu" class="btn-secondary">Volver al menú</button>
+        </div>
+        <div class="levels-container" id="level-cards"></div>
+    </div>
+
+    <!-- ====== GAME ====== -->
+    <div id="screen-game" class="screen">
+        <div class="game-top-bar">
+            <div class="game-info">
+                <div class="game-stat-mini">
+                    Destino: <span class="val" id="game-destination">—</span>
+                </div>
+                <div class="game-stat-mini">
+                    Distancia: <span class="val" id="game-total-distance">—</span>
+                </div>
+                <div class="game-stat-mini">
+                    Errores: <span class="val" id="game-errors">0</span>
+                </div>
+                <div class="game-stat-mini">
+                    Velocidad: <span class="val" id="game-speed">—</span>
+                </div>
+                <div class="game-stat-mini">
+                    Dinero: <span class="val" id="game-money">$0</span>
+                </div>
+            </div>
+            <button id="btn-quit-game" class="btn-quit">Abandonar</button>
+        </div>
+        <div class="game-main">
+            <div class="game-map-container">
+                <div id="game-map"></div>
+                <div class="game-status-overlay" id="game-status" style="display:none;"></div>
+            </div>
+            <div class="game-sidebar">
+                <div class="game-progress-section">
+                    <div class="progress-label">
+                        <span id="game-progress-text">0 km / 0 km</span>
+                        <span id="game-progress-pct">0%</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="game-progress-bar"></div>
+                    </div>
+                </div>
+                <div class="game-typing-header">
+                    <div class="current-char-display" id="game-current-char"></div>
+                    <div class="game-typing-hint">Escribí el texto para avanzar</div>
+                </div>
+                <div class="game-target-text" id="game-target-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== GARAGE ====== -->
+    <div id="screen-garage" class="screen">
+        <div class="garage-header">
+            <h2>&#x1F3A8; Garage</h2>
+            <button id="btn-back-menu-garage" class="btn-secondary">Volver al menú</button>
+        </div>
+        <div id="garage-content"></div>
+    </div>
+
+    <!-- ====== STATS ====== -->
+    <div id="screen-stats" class="screen">
+        <div class="stats-header">
+            <h2>&#x1F4CA; Estadísticas</h2>
+            <button id="btn-back-menu-stats" class="btn-secondary">Volver al menú</button>
+        </div>
+        <div class="stats-container">
+            <div class="stats-profile">
+                <div class="stats-avatar">&#x1F464;</div>
+                <div>
+                    <h2 id="stats-username" style="color:var(--blanco);margin-bottom:4px;">—</h2>
+                    <div style="color:rgba(255,255,255,0.5);font-size:0.85em;" id="stats-city">—</div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Dinero acumulado</div>
+                    <div class="stat-value highlight" id="stats-money">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Kilómetros totales</div>
+                    <div class="stat-value" id="stats-km">0 km</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Vehículo actual</div>
+                    <div class="stat-value" id="stats-vehicle">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Motor</div>
+                    <div class="stat-value" id="stats-engine">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Velocidad</div>
+                    <div class="stat-value highlight" id="stats-speed">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Teclas tipeadas</div>
+                    <div class="stat-value" id="stats-keystrokes">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Errores</div>
+                    <div class="stat-value" id="stats-errors">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Precisión</div>
+                    <div class="stat-value" id="stats-accuracy">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Viajes completados</div>
+                    <div class="stat-value" id="stats-levels">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Mayor viaje</div>
+                    <div class="stat-value" id="stats-max-trip">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
